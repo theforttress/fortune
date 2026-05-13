@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nexus">
+<title>SuperApp Nexus v3</title>
+<link rel="manifest" href="data:application/manifest+json,{%22name%22:%22SuperApp%20Nexus%22,%22short_name%22:%22Nexus%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23000000%22,%22theme_color%22:%22%23000000%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='22'%20fill='%23000'/%3E%3Ctext%20x='50'%20y='70'%20font-size='60'%20text-anchor='middle'%20fill='%2300ff88'%3EⓃ%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22}]}">
+<style>
+:root{--bg:#000;--card:#111;--accent:#00ff88;--text:#fff;--text2:#888;--border:#222;--danger:#ff4757}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
+.app{display:flex;height:100vh}
+.sidebar{width:70px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:15px 0;gap:18px}
+.nav-icon{font-size:24px;opacity:0.5;cursor:pointer;transition:0.2s}
+.nav-icon.active{opacity:1;filter:drop-shadow(0 0 8px var(--accent))}
+.main{flex:1;display:flex;flex-direction:column}
+.header{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.content{flex:1;overflow-y:auto}
+.screen{display:none;height:100%}
+.screen.active{display:flex;flex-direction:column}
+.login{padding:40px 20px;text-align:center;max-width:400px;margin:auto}
+.input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px;color:var(--text);font-size:16px;margin:10px 0}
+.btn{background:var(--accent);color:#000;border:none;padding:15px;border-radius:12px;font-size:16px;font-weight:700;width:100%;cursor:pointer}
+.btn:active{transform:scale(0.97)}
+.btn-secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.lang-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}
+.lang-btn{background:var(--card);border:1px solid var(--border);padding:8px;border-radius:8px;font-size:11px;cursor:pointer}
+.lang-btn.active{border-color:var(--accent);color:var(--accent)}
+.list-item{display:flex;align-items:center;gap:15px;padding:15px;border-bottom:1px solid var(--border);cursor:pointer}
+.list-item:active{background:var(--card)}
+.avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.item-info{flex:1;min-width:0}
+.item-name{font-weight:600;margin-bottom:3px;display:flex;align-items:center;gap:5px}
+.item-msg{font-size:14px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.streak-badge{background:linear-gradient(135deg,#ff6b6b,#ee5a24);padding:2px 8px;border-radius:10px;font-size:11px}
+.fab{position:fixed;bottom:20px;right:20px;width:60px;height:60px;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 5px 20px rgba(0,255,136,0.4);cursor:pointer;z-index:50}
+.story-bar{display:flex;gap:15px;overflow-x:auto;padding:20px}
+.story{text-align:center;cursor:pointer;flex-shrink:0}
+.story-ring{width:65px;height:65px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);margin:0 auto 5px}
+.story-avatar{width:100%;height:100%;border-radius:50%;background:var(--card);border:2px solid var(--bg);display:flex;align-items:center;justify-content:center}
+.chat-window,.camera-window,.map-window,.reels-window{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg);z-index:100;display:none;flex-direction:column}
+.chat-window.active,.camera-window.active,.map-window.active,.reels-window.active{display:flex}
+.msg-list{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:75%;padding:10px 15px;border-radius:18px;font-size:15px;word-wrap:break-word}
+.msg.sent{align-self:flex-end;background:var(--accent);color:#000}
+.msg.received{align-self:flex-start;background:var(--card)}
+.chat-input{display:flex;gap:10px;padding:15px;border-top:1px solid var(--border)}
+.app-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;padding:20px}
+.app-icon{background:var(--card);border-radius:20px;padding:20px;text-align:center;cursor:pointer;border:1px solid var(--border)}
+.app-icon:active{transform:scale(0.95)}
+.app-icon-emoji{font-size:35px;margin-bottom:8px}
+.app-icon-name{font-size:12px}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:200;display:none;align-items:center;justify-content:center}
+.modal.active{display:flex}
+.modal-content{background:var(--bg);border:1px solid var(--border);border-radius:25px;padding:30px;width:90%;max-width:400px;max-height:80vh;overflow-y:auto}
+.camera-view{flex:1;background:#000;position:relative;overflow:hidden}
+#videoElement{width:100%;height:100%;object-fit:cover}
+.filter-bar{position:absolute;bottom:100px;left:0;right:0;display:flex;gap:10px;padding:0 20px;overflow-x:auto}
+.filter-btn{width:60px;height:60px;border-radius:50%;border:3px solid #fff;flex-shrink:0;background:#333}
+.camera-controls{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:space-around;align-items:center;padding:0 40px}
+.shutter{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:var(--danger);cursor:pointer}
+.map-container{flex:1;position:relative}
+#mapCanvas{width:100%;height:100%}
+.map-controls{position:absolute;top:20px;right:20px;display:flex;flex-direction:column;gap:10px}
+.map-btn{width:50px;height:50px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+.reels-container{flex:1;overflow-y:scroll;scroll-snap-type:y mandatory}
+.reel{height:100vh;width:100%;scroll-snap-align:start;position:relative;background:#000;display:flex;align-items:center;justify-content:center}
+.reel video{width:100%;height:100%;object-fit:cover}
+.reel-ui{position:absolute;right:15px;bottom:100px;display:flex;flex-direction:column;gap:20px;align-items:center}
+.reel-btn{font-size:30px;cursor:pointer;text-shadow:0 0 10px #000}
+.reel-info{position:absolute;left:15px;bottom:100px;color:#fff;text-shadow:0 0 10px #000}
+.empty{padding:60px 20px;text-align:center;color:var(--text2)}
+.xp-badge{background:linear-gradient(135deg,#667eea,#764ba2);padding:5px 12px;border-radius:15px;font-size:12px;font-weight:700}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div id="loginScreen" class="screen active">
+  <div class="login">
+    <h1 style="font-size:50px;margin-bottom:10px">Ⓝ</h1>
+    <h2 style="margin-bottom:10px">SuperApp Nexus v3</h2>
+    <p style="color:var(--text2);font-size:14px;margin-bottom:30px" data-i18n="tagline">All apps. One file. Zero cost.</p>
+    <input class="input" id="emailInput" type="email" placeholder="Email - no phone number" data-i18n-placeholder="email">
+    <input class="input" id="userInput" placeholder="Username" data-i18n-placeholder="username">
+    <div class="lang-grid">
+      <div class="lang-btn active" onclick="setLang('en',this)">EN</div>
+      <div class="lang-btn" onclick="setLang('es',this)">ES</div>
+      <div class="lang-btn" onclick="setLang('fr',this)">FR</div>
+      <div class="lang-btn" onclick="setLang('pt',this)">PT</div>
+      <div class="lang-btn" onclick="setLang('de',this)">DE</div>
+      <div class="lang-btn" onclick="setLang('ar',this)">AR</div>
+      <div class="lang-btn" onclick="setLang('hi',this)">HI</div>
+      <div class="lang-btn" onclick="setLang('zh',this)">ZH</div>
+      <div class="lang-btn" onclick="setLang('ja',this)">JA</div>
+      <div class="lang-btn" onclick="setLang('ru',this)">RU</div>
+      <div class="lang-btn" onclick="setLang('id',this)">ID</div>
+      <div class="lang-btn" onclick="setLang('tr',this)">TR</div>
+    </div>
+    <button class="btn" onclick="login()" data-i18n="enter">Enter Nexus</button>
+    <p style="font-size:11px;color:var(--text2);margin-top:20px" data-i18n="disclaimer">100% offline. Data stays on your phone.</p>
+  </div>
+</div>
+
+<div id="appScreen" class="screen">
+  <div class="app">
+    <div class="sidebar">
+      <div class="nav-icon active" onclick="showTab('chats')" title="Chats">💬</div>
+      <div class="nav-icon" onclick="showTab('stories')" title="Stories">⭕</div>
+      <div class="nav-icon" onclick="showTab('reels')" title="Reels">🎬</div>
+      <div class="nav-icon" onclick="showTab('channels')" title="Channels">📢</div>
+      <div class="nav-icon" onclick="showTab('map')" title="Maps">🗺️</div>
+      <div class="nav-icon" onclick="showTab('focus')" title="Focus">⚔️</div>
+      <div class="nav-icon" onclick="showTab('apps')" title="Apps">🧩</div>
+      <div class="nav-icon" onclick="showTab('profile')" title="Profile" style="margin-top:auto">👤</div>
+    </div>
+    <div class="main">
+      <div class="header">
+        <h3 id="headerTitle">Chats</h3>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="xp-badge" id="xpBadge">LVL 1</div>
+          <div id="userAvatar" style="width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#000"></div>
+        </div>
+      </div>
+      <div class="content" id="content"></div>
+    </div>
+  </div>
+  <div class="fab" onclick="fabAction()">+</div>
+</div>
+
+<div class="chat-window" id="chatWindow">
+  <div class="header">
+    <span onclick="closeChat()" style="cursor:pointer;font-size:24px">←</span>
+    <div style="text-align:center">
+      <div id="chatTitle" style="font-weight:600"></div>
+      <div id="chatStatus" style="font-size:11px;color:var(--text2)">tap for info</div>
+    </div>
+    <span></span>
+  </div>
+  <div class="msg-list" id="msgList"></div>
+  <div class="chat-input">
+    <input class="input" id="msgInput" placeholder="Message" style="margin:0" onkeypress="if(event.key==='Enter')sendMsg()">
+    <button class="btn" style="width:auto;padding:15px" onclick="sendMsg()">→</button>
+  </div>
+</div>
+
+<div class="camera-window" id="cameraWindow">
+  <div class="header">
+    <span onclick="closeCamera()" style="cursor:pointer;font-size:24px">←</span>
+    <h3>Filters Cam</h3>
+    <span></span>
+  </div>
+  <div class="camera-view">
+    <video id="videoElement" autoplay playsinline></video>
+    <canvas id="canvasElement" class="hidden"></canvas>
+    <div class="filter-bar" id="filterBar"></div>
+    <div class="camera-controls">
+      <div style="font-size:30px;cursor:pointer" onclick="switchCamera()">🔄</div>
+      <div class="shutter" onclick="takePhoto()"></div>
+      <div style="font-size:30px;cursor:pointer" onclick="recordVideo()">📹</div>
+    </div>
+  </div>
+</div>
+
+<div class="map-window" id="mapWindow">
+  <div class="header">
+    <span onclick="closeMap()" style="cursor:pointer;font-size:24px">←</span>
+    <h3>Nexus Maps</h3>
+    <span></span>
+  </div>
+  <div class="map-container">
+    <canvas id="mapCanvas"></canvas>
+    <div class="map-controls">
+      <div class="map-btn" onclick="locateMe()">📍</div>
+      <div class="map-btn" onclick="shareLocation()">📤</div>
+    </div>
+  </div>
+</div>
+
+<div class="reels-window" id="reelsWindow">
+  <div class="header" style="position:absolute;z-index:10;background:transparent;border:none">
+    <span onclick="closeReels()" style="cursor:pointer;font-size:24px;text-shadow:0 0 10px #000">←</span>
+    <h3 style="text-shadow:0 0 10px #000">Reels</h3>
+    <span></span>
+  </div>
+  <div class="reels-container" id="reelsContainer"></div>
+</div>
+
+<script>
+const i18n={en:{tagline:"All apps. One file. Zero cost.",email:"Email - no phone number",username:"Username",enter:"Enter Nexus",disclaimer:"100% offline. Data stays on your phone.",chats:"Chats",stories:"Stories",reels:"Reels",channels:"Channels",map:"Maps",focus:"Focus Battle",apps:"Mini Apps",profile:"Profile",close:"Close"},es:{tagline:"Todas las apps. Un archivo.",email:"Email - sin número",username:"Usuario",enter:"Entrar a Nexus",disclaimer:"100% sin conexión.",chats:"Chats",stories:"Historias",reels:"Reels",channels:"Canales",map:"Mapas",focus:"Batalla Focus",apps:"Mini Apps",profile:"Perfil",close:"Cerrar"},fr:{tagline:"Toutes les apps. Un fichier.",email:"Email - sans numéro",username:"Utilisateur",enter:"Entrer dans Nexus",disclaimer:"100% hors ligne.",chats:"Discussions",stories:"Stories",reels:"Reels",channels:"Canaux",map:"Cartes",focus:"Bataille Focus",apps:"Mini Apps",profile:"Profil",close:"Fermer"},pt:{tagline:"Todos apps. Um arquivo.",email:"Email - sem número",username:"Usuário",enter:"Entrar no Nexus",disclaimer:"100% offline.",chats:"Conversas",stories:"Stories",reels:"Reels",channels:"Canais",map:"Mapas",focus:"Batalha Foco",apps:"Mini Apps",profile:"Perfil",close:"Fechar"},de:{tagline:"Alle Apps. Eine Datei.",email:"E-Mail - keine Nummer",username:"Benutzername",enter:"Nexus betreten",disclaimer:"100% offline.",chats:"Chats",stories:"Stories",reels:"Reels",channels:"Kanäle",map:"Karten",focus:"Fokus Kampf",apps:"Mini Apps",profile:"Profil",close:"Schließen"},ar:{tagline:"كل التطبيقات. ملف واحد.",email:"البريد - بدون رقم",username:"اسم المستخدم",enter:"دخول نيكسس",disclaimer:"100% بدون انترنت.",chats:"محادثات",stories:"قصص",reels:"ريلز",channels:"قنوات",map:"خرائط",focus:"معركة التركيز",apps:"تطبيقات مصغرة",profile:"الملف الشخصي",close:"إغلاق"},hi:{tagline:"सभी ऐप्स। एक फ़ाइल।",email:"ईमेल - नंबर नहीं",username:"उपयोगकर्ता नाम",enter:"Nexus में प्रवेश करें",disclaimer:"100% ऑफ़लाइन।",chats:"चैट",stories:"स्टोरीज़",reels:"रील्स",channels:"चैनल",map:"नक्शे",focus:"फोकस बैटल",apps:"मिनी ऐप्स",profile:"प्रोफ़ाइल",close:"बंद करें"},zh:{tagline:"所有应用。一个文件。",email:"邮箱 - 无需号码",username:"用户名",enter:"进入 Nexus",disclaimer:"100% 离线。",chats:"聊天",stories:"故事",reels:"短视频",channels:"频道",map:"地图",focus:"专注战斗",apps:"小程序",profile:"个人资料",close:"关闭"},ja:{tagline:"全アプリ。1ファイル。",email:"メール - 番号不要",username:"ユーザー名",enter:"Nexusに入る",disclaimer:"100% オフライン。",chats:"チャット",stories:"ストーリー",reels:"リール",channels:"チャンネル",map:"マップ",focus:"フォーカスバトル",apps:"ミニアプリ",profile:"プロフィール",close:"閉じる"},ru:{tagline:"Все приложения. Один файл.",email:"Email - без номера",username:"Имя пользователя",enter:"Войти в Nexus",disclaimer:"100% офлайн.",chats:"Чаты",stories:"Истории",reels:"Рилс",channels:"Каналы",map:"Карты",focus:"Битва Фокуса",apps:"Мини-приложения",profile:"Профиль",close:"Закрыть"},id:{tagline:"Semua aplikasi. Satu file.",email:"Email - tanpa nomor",username:"Nama pengguna",enter:"Masuk Nexus",disclaimer:"100% offline.",chats:"Obrolan",stories:"Cerita",reels:"Reels",channels:"Saluran",map:"Peta",focus:"Pertarungan Fokus",apps:"Aplikasi Mini",profile:"Profil",close:"Tutup"},tr:{tagline:"Tüm uygulamalar. Tek dosya.",email:"E-posta - numara yok",username:"Kullanıcı adı",enter:"Nexus'a Gir",disclaimer:"%100 çevrimdışı.",chats:"Sohbetler",stories:"Hikayeler",reels:"Reels",channels:"Kanallar",map:"Haritalar",focus:"Odak Savaşı",apps:"Mini Uygulamalar",profile:"Profil",close:"Kapat"}};
+
+let lang='en',user='',email='',tab='chats',chat=null,stream=null,facing='user',currentFilter='none';
+let db=JSON.parse(localStorage.getItem('nexusDBv3'))||{chats:{},stories:[],reels:[],streaks:{},xp:0,level:1,channels:['general','study-group','memes'],location:null};
+
+const filters=['none','grayscale(100%)','sepia(100%)','saturate(200%)','contrast(150%)','blur(2px)','brightness(150%)','hue-rotate(90deg)'];
+
+function t(k){return i18n[k]||i18n.en[k]||k}
+function setLang(l,el){
+  lang=l;document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(e=>{e.placeholder=t(e.dataset.i18nPlaceholder)});
+  if(tab)showTab(tab);
+}
+function login(){
+  email=document.getElementById('emailInput').value.trim();
+  user=document.getElementById('userInput').value.trim();
+  if(!email||!user||user.length<3)return alert('Enter email + username 3+ chars');
+  localStorage.setItem('nexusUser',JSON.stringify({email,user}));
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('appScreen').classList.add('active');
+  document.getElementById('userAvatar').textContent=user[0].toUpperCase();
+  initDemo();updateXP();showTab('chats');
+}
+function showTab(n){
+  tab=n;document.querySelectorAll('.nav-icon').forEach((i,x)=>i.classList.toggle('active',['chats','stories','reels','channels','map','focus','apps','profile'][x]===n));
+  document.getElementById('headerTitle').textContent=t(n);
+  const c=document.getElementById('content');
+  if(n==='chats')renderChats();
+  if(n==='stories')renderStories();
+  if(n==='reels')openReels();
+  if(n==='channels')renderChannels();
+  if(n==='map')openMap();
+  if(n==='focus')c.innerHTML=`<div style="padding:40px;text-align:center"><h2>⚔️ ${t('focus')}</h2><p style="margin:20px 0;color:var(--text2)">2-hour deep work. No exit.</p><button class="btn" onclick="startFocus()">Start Battle +200 XP</button><div style="margin-top:30px;font-size:12px;color:var(--text2)">Level ${db.level} • ${db.xp} XP</div></div>`;
+  if(n==='apps')renderApps();
+  if(n==='profile')renderProfile();
+}
+function renderChats(){
+  const c=document.getElementById('content');let h='<div>';
+  const chats=Object.keys(db.chats);
+  if(!chats.length)h+='<div class="empty">No chats. Tap + to add friend</div>';
+  else chats.forEach(n=>{const s=db.streaks[n]||0;const l=db.chats[n].slice(-1)[0];
+    h+=`<div class="list-item" onclick="openChat('${n}')"><div class="avatar">${n[0].toUpperCase()}</div><div class="item-info"><div class="item-name">${n}${s?`<span class="streak-badge">🔥 ${s}</span>`:''}</div><div class="item-msg">${l?l.text:'Start chatting'}</div></div></div>`;
+  });c.innerHTML=h+'</div>';
+}
+function renderStories(){
+  let h=`<div class="story-bar"><div class="story" onclick="openCamera()"><div class="story-ring"><div class="story-avatar" style="background:var(--card);font-size:30px">+</div></div><div style="font-size:11px">Your Story</div></div>`;
+  db.stories.forEach(s=>{h+=`<div class="story"><div class="story-ring"><div class="story-avatar">${s.user[0]}</div></div><div style="font-size:11px">${s.user}</div></div>`});
+  document.getElementById('content').innerHTML=h+'</div><div class="empty">Stories disappear in 24h</div>';
+}
+function renderChannels(){
+  let h='<div>';db.channels.forEach(n=>{h+=`<div class="list-item" onclick="openChannel('${n}')"><div class="avatar">#</div><div class="item-info"><div class="item-name">${n}</div><div class="item-msg">Tap to enter</div></div></div>`});
+  document.getElementById('content').innerHTML=h+'</div>';
+}
+function renderApps(){
+  const apps=[{e:'📝',n:'Notes'},{e:'⏱️',n:'Timer'},{e:'🎵',n:'Music'},{e:'🧮',n:'Calculator'},{e:'📅',n:'Calendar'},{e:'🎨',n:'Draw'},{e:'📷',n:'Camera',f:openCamera},{e:'🌐',n:'Browser'},{e:'🎯',n:'Habits'}];
+  let h='<div class="app-grid">';apps.forEach(a=>{h+=`<div class="app-icon" onclick="${a.f?'openCamera()':`openApp('${a.n}')`}"><div class="app-icon-emoji">${a.e}</div><div class="app-icon-name">${a.n}</div></div>`});
+  document.getElementById('content').innerHTML=h+'</div>';
+}
+function renderProfile(){
+  document.getElementById('content').innerHTML=`<div style="padding:20px"><div style="text-align:center;margin-bottom:30px"><div style="width:80px;height:80px;border-radius:50%;background:var(--accent);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:#000">${user[0].toUpperCase()}</div><h3>${user}</h3><p style="color:var(--text2);font-size:14px">${email}</p></div><div class="list-item"><div class="avatar">🏆</div><div class="item-info"><div class="item-name">Level ${db.level}</div><div class="item-msg">${db.xp} XP total</div></div></div><div class="list-item" onclick="shareQR()"><div class="avatar">📱</div><div class="item-info"><div class="item-name">Share QR Code</div><div class="item-msg">Connect with friends P2P</div></div></div><div class="list-item" onclick="logout()"><div class="avatar">🚪</div><div class="item-info"><div class="item-name">Logout</div><div class="item-msg">Clear data</div></div></div></div>`;
+}
+function fabAction(){
+  if(tab==='chats'){const n=prompt('Friend username:');if(n&&n!==user){db.chats[n]=[];save();renderChats()}}
+  else if(tab==='stories')openCamera();
+  else if(tab==='channels'){const n=prompt('Channel name:');if(n){db.channels.push(n);save();renderChannels()}}
+  else if(tab==='reels')recordReel();
+}
+function openChat(n){
+  chat=n;db.streaks[n]=(db.streaks[n]||0)+1;save();
+  document.getElementById('chatTitle').textContent=n;
+  document.getElementById('chatWindow').classList.add('active');
+  renderMsgs();
+}
+function renderMsgs(){
+  const l=document.getElementById('msgList');l.innerHTML='';
+  (db.chats||[]).forEach(m=>{l.innerHTML+=`<div class="msg ${m.from===user?'sent':'received'}">${m.text}</div>`});
+  l.scrollTop=l.scrollHeight;
+}
+function sendMsg(){
+  const i=document.getElementById('msgInput'),tx=i.value.trim();if(!tx)return;
+  db.chats.push({from:user,text:tx,time:Date.now()});i.value='';save();renderMsgs();addXP(1);
+}
+function closeChat(){document.getElementById('chatWindow').classList.remove('active');renderChats()}
+function openChannel(n){openChat('#'+n)}
+function startFocus(){if(confirm('Start 2hr Focus Battle? Cannot exit.')){alert('Battle started! +200 XP on win');addXP(200)}}
+function openApp(n){if(n==='Camera')openCamera();else{alert(n+' opened! +5 XP');addXP(5)}}
+
+// Camera + Filters
+async function openCamera(){
+  document.getElementById('cameraWindow').classList.add('active');
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
+    document.getElementById('videoElement').srcObject=stream;
+    renderFilters();
+  }catch(e){alert('Camera blocked. Enable in browser settings.')}
+}
+function renderFilters(){
+  const b=document.getElementById('filterBar');b.innerHTML='';
+  filters.forEach((f,i)=>{b.innerHTML+=`<div class="filter-btn" style="filter:${f}" onclick="applyFilter('${f}')"></div>`});
+}
+function applyFilter(f){currentFilter=f;document.getElementById('videoElement').style.filter=f}
+function switchCamera(){facing=facing==='user'?'environment':'user';if(stream)stream.getTracks().forEach(t=>t.stop());openCamera()}
+function takePhoto(){
+  const v=document.getElementById('videoElement'),c=document.getElementById('canvasElement');
+  c.width=v.videoWidth;c.height=v.videoHeight;
+  const ctx=c.getContext('2d');ctx.filter=currentFilter;ctx.drawImage(v,0,0);
+  c.toBlob(b=>{const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download=`nexus_${Date.now()}.jpg`;a.click();addXP(10);alert('Photo saved! +10 XP')},'image/jpeg');
+}
+function recordVideo(){alert('Video recording coming soon! +20 XP');addXP(20)}
+function closeCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());document.getElementById('cameraWindow').classList.remove('active')}
+
+// Maps
+function openMap(){
+  document.getElementById('mapWindow').classList.add('active');
+  const c=document.getElementById('mapCanvas'),ctx=c.getContext('2d');
+  c.width=c.offsetWidth;c.height=c.offsetHeight;
+  ctx.fillStyle='#0a0a2a';ctx.fillRect(0,0,c.width,c.height);
+  ctx.strokeStyle='#1a1a4a';ctx.lineWidth=1;
+  for(let i=0;i<c.width;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,c.height);ctx.stroke()}
+  for(let i=0;i<c.height;i+=50){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(c.width,i);ctx.stroke()}
+  ctx.fillStyle=var(--accent);ctx.beginPath();ctx.arc(c.width/2,c.height/2,8,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.fillText('You',c.width/2+15,c.height/2+5);
+}
+function locateMe(){if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>{db.location={lat:p.coords.latitude,lng:p.coords.longitude};save();alert(`Location saved: ${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)} +15 XP`);addXP(15)},()=>alert('GPS blocked'))}else alert('No GPS')}
+function shareLocation(){if(db.location)alert(`Share this: ${db.location.lat}, ${db.location.lng}`);else alert('Tap 📍 first')}
+function closeMap(){document.getElementById('mapWindow').classList.remove('active')}
+
+// Reels
+function openReels(){
+  document.getElementById('reelsWindow').classList.add('active');
+  const c=document.getElementById('reelsContainer');c.innerHTML='';
+  if(!db.reels.length)db.reels=[{user:'Nexus Bot',url:'https://commondatastorage.googleapis.com/gtv-videos-b
